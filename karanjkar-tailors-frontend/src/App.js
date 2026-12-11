@@ -9,13 +9,15 @@ import Dashboard from "./components/Dashboard";
 import Billing from "./components/Billing";
 import "./App.css";
 
-const THEME_KEY = "kt_theme_v1";
 const NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard", shortLabel: "Home" },
-  { to: "/customers", label: "Customers", shortLabel: "Customers" },
-  { to: "/orders", label: "Orders", shortLabel: "Orders" },
-  { to: "/measurements", label: "Measurements", shortLabel: "Measures" },
-  { to: "/billing", label: "Billing", shortLabel: "Billing" }
+  { to: "/dashboard", label: "Dashboard", icon: "speedometer2" },
+  { to: "/customers", label: "Customers", icon: "people" },
+  { to: "/measurements", label: "Measurements", icon: "rulers" },
+  { to: "/orders", label: "Orders", icon: "scissors" },
+  { to: "/billing", label: "Billing & Invoices", icon: "receipt" },
+  { to: "/payments", label: "Payments", icon: "cash-coin" },
+  { to: "/reports", label: "Reports", icon: "bar-chart-line" },
+  { to: "/settings", label: "Settings", icon: "gear" }
 ];
 
 function CustomersPage() {
@@ -27,7 +29,7 @@ function CustomersPage() {
   );
 }
 
-function LoginPage({ onLogin, theme, onToggleTheme }) {
+function LoginPage({ onLogin }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({ username: "", password: "" });
   const [loading, setLoading] = useState(false);
@@ -71,13 +73,7 @@ function LoginPage({ onLogin, theme, onToggleTheme }) {
     <div className="auth-wrap d-flex align-items-center justify-content-center">
       <div className="card auth-card shadow-sm">
         <div className="card-body p-4 p-md-5">
-          <div className="d-flex justify-content-end mb-2">
-            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onToggleTheme}>
-              {theme === "dark" ? "Light Mode" : "Dark Mode"}
-            </button>
-          </div>
-          <h3 className="app-title mb-1">Karanjkar Tailors</h3>
-          <p className="text-muted mb-4">Sign in to manage customers, orders, measurements, and billing.</p>
+          <div className="brand-lockup mb-3"><img className="brand-logo brand-logo-login" src="/assets/kt-logo.jpg" alt="Karanjkar Tailors logo" /><div><h3 className="app-title mb-1">Karanjkar Tailors</h3><p className="text-muted mb-4">Sign in to manage customers, orders, measurements, and billing.</p></div></div>
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
@@ -111,16 +107,22 @@ function LoginPage({ onLogin, theme, onToggleTheme }) {
   );
 }
 
-function AppLayout({ onLogout, username, theme, onToggleTheme }) {
+function AppLayout({ onLogout, username }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState("");
   const linkClass = ({ isActive }) =>
     `admin-nav-link nav-link d-flex flex-column align-items-start rounded-3 border px-3 py-2 ${
       isActive ? "active" : "text-body"
     }`;
 
   const pageTitle = useMemo(() => {
-    if (location.pathname.startsWith("/billing")) return "Billing";
+    if (location.pathname.startsWith("/settings")) return "Settings";
+    if (location.pathname.startsWith("/payments")) return "Payments";
+    if (location.pathname.startsWith("/reports")) return "Reports";
+    if (location.pathname.startsWith("/billing")) return "Billing & Invoices";
     if (location.pathname.startsWith("/customers")) return "Customers";
     if (location.pathname.startsWith("/orders")) return "Orders";
     if (location.pathname.startsWith("/measurements")) return "Measurements";
@@ -131,57 +133,60 @@ function AppLayout({ onLogout, username, theme, onToggleTheme }) {
     setSidebarOpen(false);
   }, [location.pathname]);
 
+  const submitGlobalSearch = (event) => {
+    event.preventDefault();
+    const query = globalSearch.trim();
+    if (!query) return;
+    const isOrderSearch = query.startsWith("#") || /^order\s*:/i.test(query) || /^\d+$/.test(query);
+    navigate(`${isOrderSearch ? "/orders" : "/customers"}?search=${encodeURIComponent(query.replace(/^#|^order\s*:/i, ""))}`);
+  };
+
   return (
     <div className="app-shell">
       <div className={`sidebar-backdrop ${sidebarOpen ? "show" : ""}`} onClick={() => setSidebarOpen(false)} />
-      <div className="container-fluid py-3 py-lg-4">
-        <header className="mb-3 card section-card shadow-sm">
-          <div className="card-body d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 py-3">
-            <div>
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm sidebar-toggle d-lg-none mb-2"
-                onClick={() => setSidebarOpen(true)}
-              >
-                Menu
-              </button>
-              <h2 className="app-title mb-1">Karanjkar Tailors</h2>
-              <p className="text-muted mb-0">Admin Dashboard - {pageTitle}</p>
+      <div className={`container-fluid app-container py-3 py-lg-4 ${sidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
+        <header className="app-topbar card section-card shadow-sm">
+          <div className="card-body d-flex justify-content-between align-items-center gap-3 py-3">
+            <div className="topbar-start">
+              <button type="button" className="btn sidebar-toggle d-lg-none" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><i className="bi bi-list" /></button>
+              <button type="button" className="btn sidebar-toggle d-none d-lg-inline-flex" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Toggle sidebar"><i className="bi bi-list" /></button>
+              <form className="global-search" onSubmit={submitGlobalSearch}><i className="bi bi-search"/><input type="search" placeholder="Search customers, orders..." value={globalSearch} onChange={(event) => setGlobalSearch(event.target.value)} aria-label="Search customers or orders"/><button type="submit" aria-label="Submit search"><i className="bi bi-arrow-right"/></button></form>
             </div>
-            <div className="d-flex align-items-center gap-2 flex-wrap">
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onToggleTheme}>
-                {theme === "dark" ? "Light Mode" : "Dark Mode"}
-              </button>
-              <span className="badge text-bg-light border">Signed in: {username || "Admin"}</span>
-              <button type="button" className="btn btn-outline-danger btn-sm" onClick={onLogout}>
-                Logout
-              </button>
+            <div className="topbar-actions">
+              <button type="button" className="btn notification-button" onClick={() => navigate("/orders")} title="View orders" aria-label="View notifications and deliveries"><i className="bi bi-bell" /></button>
+              <span className="user-chip"><span className="user-avatar">{(username || "A").slice(0, 1).toUpperCase()}</span><span className="user-copy"><strong>{username || "Admin"}</strong><small>Administrator</small></span><i className="bi bi-chevron-down user-caret"/></span>
             </div>
           </div>
         </header>
 
         <div className="admin-layout">
-          <aside className={`admin-sidebar card section-card shadow-sm ${sidebarOpen ? "open" : ""}`}>
+          <aside className={`admin-sidebar card section-card ${sidebarOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
             <div className="card-body p-0">
-              <div className="admin-sidebar-head">
-                <h6 className="mb-1">Admin Menu</h6>
-                <small className="text-muted">Project modules</small>
+              <div className="sidebar-brand-row">
+                <NavLink to="/dashboard" className="brand-lockup sidebar-brand"><img className="brand-logo" src="/assets/kt-logo.jpg" alt="Karanjkar Tailors" /><span className="brand-copy"><strong>Karanjkar</strong><small>TAILORS ATELIER</small></span></NavLink>
+                <button type="button" className="sidebar-collapse btn btn-sm" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Collapse sidebar"><i className={`bi ${sidebarCollapsed ? "bi-layout-sidebar-inset" : "bi-layout-sidebar"}`} /></button>
               </div>
-              <nav className="nav nav-pills flex-column gap-2 p-3">
+              <div className="sidebar-section-label">WORKSPACE</div>
+              <nav className="nav flex-column sidebar-nav">
                 {NAV_ITEMS.map((item) => (
                   <NavLink key={item.to} to={item.to} className={linkClass}>
-                    <span className="fw-semibold">{item.label}</span>
-                    <span className="small opacity-75">Manage {item.shortLabel}</span>
+                    <i className={`bi bi-${item.icon} nav-icon`} aria-hidden="true" /><span className="nav-label">{item.label}</span>
                   </NavLink>
                 ))}
               </nav>
+              <div className="sidebar-footer"><div className="sidebar-account"><span className="user-avatar">{(username || "A").slice(0, 1).toUpperCase()}</span><span className="account-copy"><strong>{username || "Administrator"}</strong><small>Administrator</small></span><button type="button" className="logout-button" onClick={onLogout} aria-label="Log out" title="Log out"><i className="bi bi-box-arrow-right" /></button></div></div>
             </div>
           </aside>
 
-          <main className="admin-main">
+          <main className="admin-main" key={location.pathname}>
             <Routes>
-              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard username={username} />} />
               <Route path="/billing" element={<Billing />} />
+              <Route path="/invoices" element={<Billing />} />
+              <Route path="/payments" element={<Billing />} />
+              <Route path="/settings" element={<Billing settingsOnly />} />
+              <Route path="/reports" element={<Dashboard username={username} />} />
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/measurements" element={<Measurment />} />
@@ -200,19 +205,13 @@ function AppLayout({ onLogout, username, theme, onToggleTheme }) {
             </Routes>
           </main>
         </div>
+        <footer className="app-footer"><span>© {new Date().getFullYear()} Karanjkar Tailors. All rights reserved.</span><span className="footer-thread"><i className="bi bi-scissors"/></span><span>Stitching your style, one detail at a time.</span></footer>
       </div>
     </div>
   );
 }
 
 function App() {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  });
   const [auth, setAuth] = useState(() => {
     try {
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -225,9 +224,8 @@ function App() {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    document.documentElement.setAttribute("data-theme", "light");
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -255,8 +253,6 @@ function App() {
     setAuthState(null);
     alert("Logout successful");
   };
-  const onToggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-
   return (
     <Routes>
       <Route
@@ -265,7 +261,7 @@ function App() {
           auth ? (
             <Navigate to="/dashboard" replace />
           ) : (
-            <LoginPage onLogin={setAuthState} theme={theme} onToggleTheme={onToggleTheme} />
+            <LoginPage onLogin={setAuthState} />
           )
         }
       />
@@ -276,8 +272,6 @@ function App() {
             <AppLayout
               onLogout={onLogout}
               username={auth?.user?.username}
-              theme={theme}
-              onToggleTheme={onToggleTheme}
             />
           ) : (
             <Navigate to="/login" replace />
