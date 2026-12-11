@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import api, { getApiError } from "../api";
 
 const FILTERS = ["All", "Today", "This Week", "This Month", "Custom"];
+const DEFAULT_LOGO_URL = `${process.env.PUBLIC_URL}/default-tailor-logo.svg`;
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -60,7 +61,7 @@ function Billing() {
     shopPhone: "+91 00000 00000",
     shopGstin: "",
     invoicePrefix: "KT",
-    logoUrl: "/default-tailor-logo.svg",
+    logoUrl: DEFAULT_LOGO_URL,
     logoDataUrl: "",
     applyTax: true,
     taxPercent: 5
@@ -177,7 +178,8 @@ function Billing() {
     const cgstPercent = taxPercent / 2;
     const sgstPercent = taxPercent / 2;
     const grandTotal = amount + taxValue;
-    const logoSrc = settings.logoDataUrl || settings.logoUrl || "/default-tailor-logo.svg";
+    const logoUrl = settings.logoUrl || DEFAULT_LOGO_URL;
+    const logoSrc = settings.logoDataUrl || (/^(https?:|data:|blob:)/i.test(logoUrl) ? logoUrl : `${process.env.PUBLIC_URL}${logoUrl.startsWith("/") ? logoUrl : `/${logoUrl}`}`);
 
     return `
       <section class="invoice">
@@ -342,7 +344,7 @@ function Billing() {
                     type="button"
                     className="btn btn-sm btn-outline-danger mt-2"
                     onClick={() =>
-                      setSettings({ ...settings, logoDataUrl: "", logoUrl: settings.logoUrl || "/default-tailor-logo.svg" })
+                      setSettings({ ...settings, logoDataUrl: "", logoUrl: settings.logoUrl || DEFAULT_LOGO_URL })
                     }
                   >
                     Remove Uploaded Logo

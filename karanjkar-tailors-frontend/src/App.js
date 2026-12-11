@@ -73,7 +73,7 @@ function LoginPage({ onLogin }) {
     <div className="auth-wrap d-flex align-items-center justify-content-center">
       <div className="card auth-card shadow-sm">
         <div className="card-body p-4 p-md-5">
-          <div className="brand-lockup mb-3"><img className="brand-logo brand-logo-login" src="/assets/kt-logo.jpg" alt="Karanjkar Tailors logo" /><div><h3 className="app-title mb-1">Karanjkar Tailors</h3><p className="text-muted mb-4">Sign in to manage customers, orders, measurements, and billing.</p></div></div>
+          <div className="brand-lockup mb-3"><img className="brand-logo brand-logo-login" src={`${process.env.PUBLIC_URL}/assets/kt-logo.jpg`} alt="Karanjkar Tailors logo" /><div><h3 className="app-title mb-1">Karanjkar Tailors</h3><p className="text-muted mb-4">Sign in to manage customers, orders, measurements, and billing.</p></div></div>
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
@@ -163,7 +163,7 @@ function AppLayout({ onLogout, username }) {
           <aside className={`admin-sidebar card section-card ${sidebarOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
             <div className="card-body p-0">
               <div className="sidebar-brand-row">
-                <NavLink to="/dashboard" className="brand-lockup sidebar-brand"><img className="brand-logo" src="/assets/kt-logo.jpg" alt="Karanjkar Tailors" /><span className="brand-copy"><strong>Karanjkar</strong><small>TAILORS ATELIER</small></span></NavLink>
+                <NavLink to="/dashboard" className="brand-lockup sidebar-brand"><img className="brand-logo" src={`${process.env.PUBLIC_URL}/assets/kt-logo.jpg`} alt="Karanjkar Tailors" /><span className="brand-copy"><strong>Karanjkar</strong><small>TAILORS ATELIER</small></span></NavLink>
                 <button type="button" className="sidebar-collapse btn btn-sm" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Collapse sidebar"><i className={`bi ${sidebarCollapsed ? "bi-layout-sidebar-inset" : "bi-layout-sidebar"}`} /></button>
               </div>
               <div className="sidebar-section-label">WORKSPACE</div>
